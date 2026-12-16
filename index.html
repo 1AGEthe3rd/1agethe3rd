@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-		<base href="https://1age.world/">
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>1AGE World</title>
@@ -114,8 +113,8 @@ body {
 #status-notice { margin: 12px 0; max-width: 36rem; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="https://1age.world/index.icon.png" />
+<link rel="apple-touch-icon" href="https://1age.world/index.apple-touch-icon.png"/>
 
 	<meta name="1age-build" content="c7a3a4bce4eb82b9">
 </head>
@@ -170,7 +169,7 @@ body {
             };
         }());
         </script>
-        <script src="index.js"></script>
+        <script src="https://1age.world/index.js"></script>
 		<script>
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754,"index-c7a3a4bce4eb82b9.pck":13418256},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-c7a3a4bce4eb82b9.pck"};
 const GODOT_THREADS_ENABLED = false;
@@ -180,7 +179,17 @@ if (typeof Engine !== 'function') {
     notice.textContent = 'The engine download failed. Check your connection and reload this page.';
     notice.style.display = 'block';
 } else {
-const engine = new Engine(GODOT_CONFIG);
+const assets = 'https://1age.world/';
+const pack = GODOT_CONFIG.mainPack;
+const exe = assets + GODOT_CONFIG.executable;
+for (const [name, bytes] of Object.entries(GODOT_CONFIG.fileSizes)) {
+    GODOT_CONFIG.fileSizes[assets + name] = bytes;
+}
+function startStudio(options) {
+    const engine = new Engine({...GODOT_CONFIG, ...options});
+    return Promise.all([engine.init(exe), engine.preloadFile(assets + pack, pack)])
+        .then(() => engine.start({args: ['--main-pack', pack, ...GODOT_CONFIG.args]}));
+}
 
 (function () {
 	const statusOverlay = document.getElementById('status');
@@ -240,7 +249,7 @@ const engine = new Engine(GODOT_CONFIG);
 	} else {
 		window.oneageIntroReady().then(() => {
         setStatusMode('progress');
-        return engine.startGame({
+        return startStudio({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
 					statusProgress.max = total;
