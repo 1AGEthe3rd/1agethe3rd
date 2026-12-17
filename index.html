@@ -98,7 +98,8 @@ body {
 }
 #world-intro { text-align: center; max-width: 36rem; width: 100%; }
 #world-intro img { display: block; margin: 0 auto; width: min(46vw, 202px); height: auto; }
-#oneage-earth-canvas { display: block; width: min(36vw, 144px, 23vh); height: auto; margin: min(2.5vh, 18px) auto 0; }
+#world-intro h1 { font: 600 clamp(22px, 5vw, 30px)/1.2 system-ui, sans-serif; margin: -0.35em 0 0; }
+#intro-phase:empty { display: none; }
 #intro-retry { font: inherit; border: 0; border-radius: 5px; background: #1bfd9c; padding: 12px 22px; color: black; cursor: pointer; }
 #intro-phase { color: #b9b9b9; margin: 12px 0; }
 #intro-messages { text-align: left; margin: 18px auto; color: #e7e7e7; line-height: 1.5; overflow-wrap: anywhere; }
@@ -131,12 +132,11 @@ body {
 		<div id="status">
 			<div id="world-intro">
                 <img src="/assets/1agethe3rd-logo.png" alt="1AGE I I I" width="1334" height="1179">
-                <canvas id="oneage-earth-canvas" width="336" height="336" aria-hidden="true"></canvas>
-                <p id="intro-phase" role="status">Preparing…</p>
+                <h1>1agethe3rd</h1>
+                <p id="intro-phase" role="status"></p>
                 <div id="intro-messages" hidden></div>
                 <button id="intro-ack" type="button" hidden>Continue</button>
             </div>
-            <progress id="status-progress" aria-label="Studio download progress"></progress>
             <div id="status-notice" role="alert"></div>
             <button id="intro-retry" type="button" hidden>Try again</button>
 		</div>
@@ -184,120 +184,6 @@ body {
         }).observe(studioIcon, {attributes: true, attributeFilter: ['href']});
         const retry = document.getElementById('intro-retry');
         retry.onclick = () => location.reload();
-        (function () {
-    const canvas = document.getElementById("oneage-earth-canvas");
-    if (!canvas) return;
-
-    const context = canvas.getContext("2d");
-    if (!context) return;
-
-    const strip = document.createElement("canvas");
-    const stripContext = strip.getContext("2d");
-    if (!stripContext) return;
-
-    const image = new Image();
-    const tiles = [];
-
-    // Original 1AGE spherical Earth projection.
-    for (let row = 0; row < 32; row++) {
-        const top = -1 + row / 16;
-        const bottom = -1 + (row + 1) / 16;
-
-        const limit = Math.sqrt(
-            Math.max(0, 1 - ((top + bottom) / 2) ** 2)
-        );
-
-        const v1 = 0.5 + Math.asin(top) / Math.PI;
-        const v2 = 0.5 + Math.asin(bottom) / Math.PI;
-
-        for (let column = 0; column < 24; column++) {
-            const a = -Math.PI / 2 + column * Math.PI / 24;
-            const b = -Math.PI / 2 + (column + 1) * Math.PI / 24;
-
-            tiles.push({
-                left: limit * Math.sin(a),
-                right: limit * Math.sin(b),
-                top,
-                bottom,
-                u: 1 + a / (Math.PI * 2),
-                du: (b - a) / (Math.PI * 2),
-                v: v1,
-                dv: v2 - v1
-            });
-        }
-    }
-
-    function render(turn) {
-        context.clearRect(0, 0, 336, 336);
-
-        context.save();
-        context.beginPath();
-        context.arc(168, 168, 168, 0, Math.PI * 2);
-        context.clip();
-
-        context.fillStyle = "#000";
-        context.fillRect(0, 0, 336, 336);
-
-        for (const tile of tiles) {
-            context.drawImage(
-                strip,
-                (tile.u + turn) * image.width,
-                tile.v * image.height,
-                tile.du * image.width,
-                tile.dv * image.height,
-                (1 + tile.left) * 168 - 0.3,
-                (1 + tile.top) * 168 - 0.3,
-                (tile.right - tile.left) * 168 + 0.6,
-                (tile.bottom - tile.top) * 168 + 0.6
-            );
-        }
-
-        context.restore();
-    }
-
-    image.onload = () => {
-        strip.width = image.width * 3;
-        strip.height = image.height;
-
-        for (let i = 0; i < 3; i++) {
-            stripContext.drawImage(
-                image,
-                i * image.width,
-                0
-            );
-        }
-
-        const reduced = window.matchMedia(
-            "(prefers-reduced-motion: reduce)"
-        );
-
-        const started = performance.now();
-
-        render(0);
-
-        const timer = window.setInterval(() => {
-            // Godot removes its status overlay when World starts.
-            if (!canvas.isConnected) {
-                window.clearInterval(timer);
-                return;
-            }
-
-            if (document.hidden || reduced.matches) return;
-
-            const elapsed = (performance.now() - started) / 1000;
-            const turn = (elapsed / 32) % 1;
-
-            render(turn);
-        }, 100);
-    };
-
-    image.onerror = () => {
-        canvas.style.display = "none";
-        console.warn("1AGE World Earth texture unavailable.");
-    };
-
-    image.src = "https://1age.world/world-surface.png";
-        }());
         </script>
         <script src="https://1age.world/index.js"></script>
 		<script>
@@ -324,7 +210,6 @@ function startStudio(options) {
 
 (function () {
 	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
 
 	let initializing = true;
@@ -349,8 +234,7 @@ function startStudio(options) {
 			return;
 		}
 		statusOverlay.style.visibility = 'visible';
-        document.getElementById('intro-phase').textContent = mode === 'notice' ? 'Studio could not load.' : 'Loading…';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+        document.getElementById('intro-phase').textContent = mode === 'notice' ? 'Studio could not load.' : '';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
 		statusMode = mode;
 	}
@@ -397,22 +281,19 @@ function startStudio(options) {
 				if (current !== received && initializing) {
                     received = current;
                     retry.hidden = true;
+                    document.getElementById('intro-phase').textContent = '';
                     watchStartup();
                 }
-                if (current > 0 && total > 0) {
-					statusProgress.max = total;
-					statusProgress.value = current;
-					const percent = Math.min(100, Math.floor(100 * current / total));
-					document.getElementById('intro-phase').textContent = percent === 100
-						? 'Starting…' : 'Loading… ' + percent + '%';
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
+
 			},
 		});
-        }).then(() => {
-			setStatusMode('hidden');
+        }).then(async () => {
+            // Keep the same overlay over the engine splash through the first scene paint.
+            clearTimeout(timer);
+            for (let frame = 0; frame < 3; frame++) {
+                await new Promise(resolve => requestAnimationFrame(resolve));
+            }
+            setStatusMode('hidden');
 		}, displayFailureNotice);
 	}
 }());
