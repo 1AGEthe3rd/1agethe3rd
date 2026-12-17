@@ -5,7 +5,7 @@
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>1AGE I I I</title>
 		<link rel="preload" as="script" href="https://1age.world/index.js" fetchpriority="high">
-        <link rel="stylesheet" href="/rain/night.css?v=runner1">
+        <link rel="stylesheet" href="/rain/night.css?v=rain2">
         <link id="-gd-engine-icon" rel="icon" type="image/svg+xml" sizes="any" href="/assets/1agethe3rd-favicon.svg?v=20261124" />
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-1.png"/>
 
@@ -33,12 +33,6 @@
                     <img src="/assets/1agethe3rd-logo.png" alt="" width="1334" height="1179">
                     <h1>1AGEthe3rd</h1>
                 </div>
-                <section id="session" hidden>
-                    <div id="scores"><strong>Rain Runner</strong><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span>
-                    </div>
-                    <canvas id="game" aria-label="Rain Runner" width="640" height="320" tabindex="0" aria-describedby="hint"></canvas>
-                    <p id="hint"></p>
-                </section>
                 <div id="load">
                     <div><span id="intro-phase" role="status">Preparing studio…</span><span id="percent"></span></div>
                     <progress id="status-progress" aria-label="Studio download progress"></progress>
@@ -47,10 +41,9 @@
                 <button id="intro-ack" hidden>Continue</button>
                 <div id="status-notice" role="alert" hidden></div>
                 <button id="intro-retry" hidden>Try again</button>
-                <button id="enter" hidden>Enter Studio</button>
             </main>
         </div>
-        <script type="module" async src="/rain/lobby.js?v=runner1"></script>
+        <script type="module" async src="/rain/lobby.js?v=rain2"></script>
 
         <!-- Site-owned announcements. Add text only; never request credentials here.
              A notice with "acknowledge": true must be acknowledged before engine launch. -->
@@ -123,7 +116,7 @@ function startStudio(options) {
 (function () {
     const $ = id => document.getElementById(id);
     const overlay = $('status'), phase = $('intro-phase'), progress = $('status-progress');
-    const enter = $('enter'), percent = $('percent');
+    const percent = $('percent');
     let timer, received = -1, done = false, leaving = false;
     function watch() {
         clearTimeout(timer);
@@ -155,7 +148,6 @@ function startStudio(options) {
         overlay.addEventListener('transitionend', remove, {once:true});
         setTimeout(remove, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 430);
     }
-    enter.addEventListener('click', leave, {once:true});
     function onProgress(current, total) {
         if (done) return;
         if (current !== received) {
@@ -187,17 +179,7 @@ function startStudio(options) {
         for (let frame=0; frame<3; frame++) await new Promise(requestAnimationFrame);
         performance.mark('studio-ready');
         overlay.classList.add('ready');
-        enter.hidden = false;
-        if (overlay.dispatchEvent(new Event('initialized', {cancelable:true}))) {
-            leave();
-        } else {
-            // Some browsers promote the game canvas to the fullscreen layer.
-            if (document.fullscreenElement === $('canvas')) await document.exitFullscreen().catch(()=>{});
-            if (overlay.showPopover) {
-                overlay.setAttribute('popover','manual');
-                overlay.showPopover();
-            }
-        }
+        leave();
     }
     launch().catch(fail);
 }());

@@ -10,7 +10,6 @@ body{margin:0;background:#000;color:#fff;overflow:hidden;touch-action:none}
 #status button:focus-visible{outline:2px solid white;outline-offset:3px}
 #status button:hover,#status button[aria-pressed=true]{border-color:var(--mint);background:#093027;color:var(--mint)}
 #status svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
-#status .label,#scores{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#caf5e3}
 #sound{display:flex;align-items:center;gap:10px}
 #status #sound svg{color:var(--mint)}
 #status #sound{border-radius:30px;font-size:13px}
@@ -19,33 +18,24 @@ body{margin:0;background:#000;color:#fff;overflow:hidden;touch-action:none}
 #brand img{width:clamp(110px,20vh,195px);height:auto;display:block;margin:auto;mix-blend-mode:screen}
 #brand h1{font-size:clamp(27px,4vh,38px);letter-spacing:-.04em;margin:-.54em 0 .9em;line-height:1.15;font-weight:650}
 #load{width:85%;margin:auto}
-#load div,#scores{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#load div{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #load div{font-size:14px;color:#e1efea}
-#percent,#scores b{color:var(--mint);font:600 14px ui-monospace,monospace}
+#percent{color:var(--mint);font:600 14px ui-monospace,monospace}
 #status-progress{appearance:none;-webkit-appearance:none;display:block;width:100%;height:6px;background:#25413a;border:none;border-radius:8px;overflow:hidden;margin:10px 0 0}
 #status-progress::-webkit-progress-bar{background:#25413a}
 #status-progress::-webkit-progress-value{background:var(--mint);box-shadow:0 0 12px #1bfd9c55;border-radius:8px}
 #status-progress::-moz-progress-bar{background:var(--mint)}
-#status #enter,#status #intro-ack,#status #intro-retry{color:#00160d;background:var(--mint);font-weight:700;min-width:180px;margin-top:12px;text-shadow:none}
+#status #intro-ack,#status #intro-retry{color:#00160d;background:var(--mint);font-weight:700;min-width:180px;margin-top:12px;text-shadow:none}
 #intro-messages,#status-notice{overflow-wrap:anywhere;background:#02110f;padding:12px;margin-top:10px}
 #intro-messages p{margin:0}
-#game{display:block;width:100%;height:auto;aspect-ratio:2/1;border:1px solid #1bfd9c77;border-radius:12px;background:#000;touch-action:none;outline-offset:2px}
-#scores{margin:0 0 6px}
-#hint{font-size:13px;margin:8px 0 16px;color:#ddf4eb}
 #status.ready #load{display:none}
 @media(max-height:540px) and (orientation:landscape){
- #world-intro{width:90vw;max-width:880px;display:grid;grid-template-columns:1.25fr 1fr;gap:8px 28px;align-items:center;padding:62px 0 10px}
+ #world-intro{padding:52px 0 10px}
  #status header{top:6px}
- #session{grid-column:1;grid-row:1/8}
  #brand img{width:26vh}
- #brand h1{font-size:20px;margin-bottom:0}
- #hint{margin:4px 0}
- #game{max-height:52vh}
- #scores{margin:0}
- #status #enter{margin:0}
+ #brand h1{font-size:20px;margin-bottom:12px}
 }
 @media(prefers-reduced-motion:reduce){#status{transition:none}}
 /* The engine can reposition its surface while starting. Keep it out of
    painting and hit testing until the visitor actually enters. */
 #canvas[inert]{visibility:hidden!important;pointer-events:none!important}
-#status[popover]{margin:0;padding:0;border:none;width:100%;height:100%;max-width:none;max-height:none;color:white}
