@@ -111,7 +111,7 @@ body {
 }
 #status:has(#intro-messages:not([hidden])) { justify-content: safe center; }
 #intro-ack:focus-visible { outline: 2px solid white; outline-offset: 4px; }
-#status-progress { position: static; max-width: 300px; width: 85%; height: 8px; margin: 12px auto; accent-color: #1bfd9c; }
+#status-progress { position: static; max-width: 300px; width: 85%; height: 10px; margin: 20px auto 0; accent-color: #1bfd9c; }
 #status-notice { margin: 12px 0; max-width: 36rem; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
 		</style>
@@ -133,6 +133,7 @@ body {
 			<div id="world-intro">
                 <img src="/assets/1agethe3rd-logo.png" alt="1AGE I I I" width="1334" height="1179">
                 <h1>1agethe3rd</h1>
+                <progress id="status-progress" aria-label="Studio download progress"></progress>
                 <p id="intro-phase" role="status"></p>
                 <div id="intro-messages" hidden></div>
                 <button id="intro-ack" type="button" hidden>Continue</button>
@@ -210,6 +211,7 @@ function startStudio(options) {
 
 (function () {
 	const statusOverlay = document.getElementById('status');
+	const progress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
 
 	let initializing = true;
@@ -235,6 +237,7 @@ function startStudio(options) {
 		}
 		statusOverlay.style.visibility = 'visible';
         document.getElementById('intro-phase').textContent = mode === 'notice' ? 'Studio could not load.' : '';
+		progress.style.display = mode === 'progress' ? 'block' : 'none';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
 		statusMode = mode;
 	}
@@ -278,7 +281,14 @@ function startStudio(options) {
         watchStartup();
         return startStudio({
 			'onProgress': function (current, total) {
-				if (current !== received && initializing) {
+				if (!initializing) return;
+				if (total > 0) {
+					progress.max = total;
+					progress.value = Math.min(current, total);
+				} else {
+					progress.removeAttribute('value');
+				}
+				if (current !== received) {
                     received = current;
                     retry.hidden = true;
                     document.getElementById('intro-phase').textContent = '';
