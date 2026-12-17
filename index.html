@@ -4,124 +4,15 @@
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>1AGE I I I</title>
-		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
-
-body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
-}
-
-#canvas {
-	display: block;
-}
-
-#canvas:focus {
-	outline: none;
-}
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #242424;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
-}
-
-/* Shared World intro: a loading surface, not a separate homepage. */
-#status {
-  position: fixed; inset: 0; z-index: 10; visibility: visible;
-  background: #000; padding: 24px; box-sizing: border-box;
-  overflow-y: auto; touch-action: pan-y; font-family: system-ui, sans-serif;
-}
-#world-intro { text-align: center; max-width: 36rem; width: 100%; }
-#world-intro img { display: block; margin: 0 auto; width: min(46vw, 202px); height: auto; }
-#world-intro h1 { font: 600 clamp(22px, 5vw, 30px)/1.2 system-ui, sans-serif; margin: -0.35em 0 0; }
-#intro-phase:empty { display: none; }
-#intro-retry { font: inherit; border: 0; border-radius: 5px; background: #1bfd9c; padding: 12px 22px; color: black; cursor: pointer; }
-#intro-phase { color: #b9b9b9; margin: 12px 0; }
-#intro-messages { text-align: left; margin: 18px auto; color: #e7e7e7; line-height: 1.5; overflow-wrap: anywhere; }
-#intro-messages p { margin: 8px 0; }
-#intro-ack { background: #1bfd9c; color: #03110a; font: 600 15px system-ui; border: 0; border-radius: 5px; padding: 12px 22px; cursor: pointer; }
-@media (max-height: 480px) {
-  #world-intro img { display: block; margin: 0 auto; width: min(110px, 30vh); }
-  #intro-phase { margin: 5px 0; }
-}
-#status:has(#intro-messages:not([hidden])) { justify-content: safe center; }
-#intro-ack:focus-visible { outline: 2px solid white; outline-offset: 4px; }
-#status-progress { position: static; max-width: 300px; width: 85%; height: 10px; margin: 20px auto 0; accent-color: #1bfd9c; }
-#status-notice { margin: 12px 0; max-width: 36rem; overflow-wrap: anywhere; }
-[hidden] { display: none !important; }
-		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/svg+xml" sizes="any" href="/assets/1agethe3rd-favicon.svg?v=20261124" />
+		<link rel="preload" as="script" href="https://1age.world/index.js" fetchpriority="high">
+        <link rel="stylesheet" href="/rain/night.css">
+        <link id="-gd-engine-icon" rel="icon" type="image/svg+xml" sizes="any" href="/assets/1agethe3rd-favicon.svg?v=20261124" />
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-1.png"/>
 
 	<meta name="1age-build" content="3c1fa66354e83107">
 </head>
 	<body>
-		<canvas id="canvas">
+		<canvas id="canvas" inert>
 			Your browser does not support the canvas tag.
 		</canvas>
 
@@ -130,19 +21,52 @@ body {
 		</noscript>
 
 		<div id="status">
-			<div id="world-intro">
-                <img src="/assets/1agethe3rd-logo.png" alt="1AGE I I I" width="1334" height="1179">
-                <h1>1AGEthe3rd</h1>
-                <progress id="status-progress" aria-label="Studio download progress"></progress>
-                <p id="intro-phase" role="status"></p>
+            <canvas class="weather" id="sky" aria-hidden="true"></canvas>
+            <canvas class="weather" id="rain" aria-hidden="true"></canvas>
+            <header>
+                <div class="place label">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14a4 4 0 0 1 1-8 6 6 0 0 1 11.4 2A3 3 0 1 1 19 14M9 13l-2 5m6-5-3 8m7-8-2 5"/></svg>
+                    Portland, OR
+                </div>
+                <button type="button" id="sound" hidden aria-pressed="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="slash" d="M16 10l5 5m0-5-5 5"/></svg>
+                    <span>Sound off</span>
+                </button>
+            </header>
+            <main id="world-intro">
+                <div id="brand">
+                    <img src="/assets/1agethe3rd-logo.png" alt="" width="1334" height="1179">
+                    <h1>1AGEthe3rd</h1>
+                </div>
+                <section id="session" hidden>
+                    <div id="scores"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span>
+                        <button id="close" aria-label="Stop playing">×</button>
+                    </div>
+                    <canvas id="game" width="640" height="320" tabindex="0" aria-describedby="hint"></canvas>
+                    <p id="hint"></p>
+                </section>
+                <div id="load">
+                    <div><span id="intro-phase" role="status">Preparing studio…</span><span id="percent"></span></div>
+                    <progress id="status-progress" aria-label="Studio download progress"></progress>
+                </div>
                 <div id="intro-messages" hidden></div>
-                <button id="intro-ack" type="button" hidden>Continue</button>
-            </div>
-            <div id="status-notice" role="alert"></div>
-            <button id="intro-retry" type="button" hidden>Try again</button>
-		</div>
+                <button id="intro-ack" hidden>Continue</button>
+                <div id="status-notice" role="alert" hidden></div>
+                <button id="intro-retry" hidden>Try again</button>
+                <button id="enter" hidden>Enter Studio</button>
+                <section id="arcade" hidden>
+                    <h2 class="label">Play while you wait</h2>
+                    <div id="choices">
+                        <button data-game="2" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2Q4 18 16 18T16 2ZM3 20h26l-5 8H8zM5 11l-2 5m24-5-2 5"/></svg>Rain Catcher</button>
+                        <button data-game="0" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 4 25l12-6 12 6zM16 4v15M13 24l3 5 3-5"/></svg>Space Runner</button>
+                        <button data-game="1" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="18" y="3" width="7" height="6" rx="1"/><path d="m5 15 6-4 7 2-6 7 7 2 2 7m-4-15 5 4 6-3M12 20l-4 5H2"/></svg>Runner</button>
+                    </div>
+                </section>
+            </main>
+        </div>
+        <script type="module" async src="/rain/lobby.js"></script>
 
-		<!-- Site-owned announcements. Add text only; never request credentials here.
+        <!-- Site-owned announcements. Add text only; never request credentials here.
              A notice with "acknowledge": true must be acknowledged before engine launch. -->
         <script type="application/json" id="intro-config">{"notices":[]}</script>
         <script>
@@ -194,7 +118,8 @@ if (typeof Engine !== 'function') {
     document.getElementById('intro-phase').textContent = 'Studio could not load.';
     const notice = document.getElementById('status-notice');
     notice.textContent = 'The engine download failed. Check your connection and reload this page.';
-    notice.style.display = 'block';
+    notice.hidden = false;
+    document.getElementById('status-progress').hidden = true;
     retry.hidden = false;
 } else {
 const assets = 'https://1age.world/';
@@ -204,111 +129,93 @@ for (const [name, bytes] of Object.entries(GODOT_CONFIG.fileSizes)) {
     GODOT_CONFIG.fileSizes[assets + name] = bytes;
 }
 function startStudio(options) {
-    const engine = new Engine({...GODOT_CONFIG, ...options});
+    const engine = new Engine({...GODOT_CONFIG, ...options, focusCanvas:false});
     return Promise.all([engine.init(exe), engine.preloadFile(assets + pack, pack)])
         .then(() => engine.start({args: ['--main-pack', pack, ...GODOT_CONFIG.args]}));
 }
 
 (function () {
-	const statusOverlay = document.getElementById('status');
-	const progress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-
-	let initializing = true;
-	let statusMode = '';
-    let timer, received = -1;
-    function watchStartup() {
+    const $ = id => document.getElementById(id);
+    const overlay = $('status'), phase = $('intro-phase'), progress = $('status-progress');
+    const enter = $('enter'), percent = $('percent');
+    let timer, received = -1, done = false, leaving = false;
+    function watch() {
         clearTimeout(timer);
         timer = setTimeout(() => {
-            document.getElementById('intro-phase').textContent = 'Still starting… Wait or try again.';
+            phase.textContent = 'Still loading… Wait or try again.';
             retry.hidden = false;
         }, 60000);
     }
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			clearTimeout(timer);
-            statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-        document.getElementById('intro-phase').textContent = mode === 'notice' ? 'Studio could not load.' : '';
-		progress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
-		clearTimeout(timer);
+    function fail(error) {
+        clearTimeout(timer);
+        done = true;
+        console.error(error);
+        phase.textContent = 'Studio could not start.';
+        progress.hidden = true;
+        percent.textContent = '';
+        const notice = $('status-notice');
+        notice.textContent = 'Check your connection and try again. If this continues, use a browser with WebGL 2 enabled.';
+        notice.hidden = false;
         retry.hidden = false;
-        console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		displayFailureNotice('Missing browser features: ' + missing.join(', '));
-
-	} else {
-		window.oneageIntroReady().then(() => {
-        setStatusMode('progress');
-        watchStartup();
-        return startStudio({
-			'onProgress': function (current, total) {
-				if (!initializing) return;
-				if (total > 0) {
-					progress.max = total;
-					progress.value = Math.min(current, total);
-				} else {
-					progress.removeAttribute('value');
-				}
-				if (current !== received) {
-                    received = current;
-                    retry.hidden = true;
-                    document.getElementById('intro-phase').textContent = '';
-                    watchStartup();
-                }
-
-			},
-		});
-        }).then(async () => {
-            // Keep the same overlay over the engine splash through the first scene paint.
-            clearTimeout(timer);
-            for (let frame = 0; frame < 3; frame++) {
-                await new Promise(resolve => requestAnimationFrame(resolve));
+    }
+    function leave() {
+        if (leaving || !overlay.classList.contains('ready')) return;
+        leaving = true;
+        overlay.dispatchEvent(new Event('depart'));
+        overlay.classList.add('leaving');
+        document.getElementById('canvas').removeAttribute('inert');
+        $('canvas').focus({preventScroll:true});
+        const remove = () => overlay.remove();
+        overlay.addEventListener('transitionend', remove, {once:true});
+        setTimeout(remove, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 430);
+    }
+    enter.addEventListener('click', leave, {once:true});
+    function onProgress(current, total) {
+        if (done) return;
+        if (current !== received) {
+            received = current;
+            retry.hidden = true;
+            watch();
+        }
+        phase.textContent = total > 0 && current >= total ? 'Starting studio…' : 'Loading studio…';
+        if (total > 0) {
+            progress.max = total;
+            progress.value = Math.min(current, total);
+            percent.textContent = Math.floor(progress.position * 100) + '%';
+        } else {
+            progress.removeAttribute('value');
+            percent.textContent = '';
+        }
+    }
+    async function launch() {
+        const missing = Engine.getMissingFeatures({threads:GODOT_THREADS_ENABLED});
+        if (missing.length) throw new Error(missing.join(', '));
+        await window.oneageIntroReady();
+        watch();
+        phase.textContent = 'Loading studio…';
+        await startStudio({onProgress});
+        done = true;
+        clearTimeout(timer);
+        retry.hidden = true;
+        // Cover the engine splash through the first scene paint.
+        for (let frame=0; frame<3; frame++) await new Promise(requestAnimationFrame);
+        performance.mark('studio-ready');
+        overlay.classList.add('ready');
+        enter.hidden = false;
+        if (overlay.dispatchEvent(new Event('initialized', {cancelable:true}))) {
+            leave();
+        } else {
+            // Some browsers promote the game canvas to the fullscreen layer.
+            if (document.fullscreenElement === $('canvas')) await document.exitFullscreen().catch(()=>{});
+            if (overlay.showPopover) {
+                overlay.setAttribute('popover','manual');
+                overlay.showPopover();
             }
-            setStatusMode('hidden');
-		}, displayFailureNotice);
-	}
+        }
+    }
+    launch().catch(fail);
 }());
 }
-		</script>
-	</body>
+        </script>
+    </body>
 </html>
-
