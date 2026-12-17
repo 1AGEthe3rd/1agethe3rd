@@ -1,13 +1,13 @@
-import {portland} from './portland.js';
-import {ambience} from './audio.js';
-import {arcade} from './arcade.js';
+import {rain} from './portland.js?v=runner1';
+import {ambience} from './audio.js?v=runner1';
+import {arcade} from './arcade.js?v=runner1';
 
 const root=document.getElementById('status');
 if(root&&!root.classList.contains('leaving')){
  const life=new AbortController(), {signal}=life;
  const $=id=>document.getElementById(id);
  root.addEventListener('depart',()=>life.abort(),{once:true});
- const active=arcade(root,signal,()=>root.classList.contains('ready'));
+ const active=arcade(root,signal);
  root.addEventListener('initialized',e=>{
   if(active())e.preventDefault();
  },{signal});
@@ -19,8 +19,8 @@ if(root&&!root.classList.contains('leaving')){
    e.stopImmediatePropagation();
   },{capture:true,signal});
  }
- $('arcade').hidden=false;
- const flash=portland($('sky'),$('rain'),signal);
+ $('session').hidden=false;
+ const flash=rain($('rain'),signal);
  ambience($('sound'),signal,flash);
  $('sound').hidden=false;
 }

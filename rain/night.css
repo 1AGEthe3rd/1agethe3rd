@@ -2,22 +2,21 @@
 body{margin:0;background:#000;color:#fff;overflow:hidden;touch-action:none}
 #canvas{display:block;outline:none}
 [hidden]{display:none!important}
-#status{--mint:#1bfd9c;position:fixed;inset:0;z-index:10;overflow:auto;display:grid;background:radial-gradient(ellipse at 50% 85%,#08221d,transparent 65%),#010505;font:15px/1.4 system-ui,sans-serif;touch-action:pan-y;isolation:isolate;transition:opacity .38s}
+#status{--mint:#1bfd9c;position:fixed;inset:0;z-index:10;overflow:auto;display:grid;background:#000;font:15px/1.4 system-ui,sans-serif;touch-action:pan-y;isolation:isolate;transition:opacity .38s}
 #status.leaving{opacity:0;pointer-events:none}
 #status canvas.weather{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2}
-#status:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 43% 58% at 50% 46%,#000e 5%,#0009 55%,transparent 100%)}
-#status header{position:absolute;top:max(14px,env(safe-area-inset-top));left:5%;right:5%;display:flex;align-items:center;justify-content:space-between}
+#status header{position:absolute;top:max(14px,env(safe-area-inset-top));left:5%;right:5%;display:flex;align-items:center;justify-content:flex-end}
 #status button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation;border:1px solid #a4ddcf44;background:#04110ff2;border-radius:12px;min-height:46px;padding:0 14px}
 #status button:focus-visible{outline:2px solid white;outline-offset:3px}
 #status button:hover,#status button[aria-pressed=true]{border-color:var(--mint);background:#093027;color:var(--mint)}
 #status svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 #status .label,#scores{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#caf5e3}
-#status .place,#sound{display:flex;align-items:center;gap:10px}
-#status .place svg,#status #sound svg{color:var(--mint)}
+#sound{display:flex;align-items:center;gap:10px}
+#status #sound svg{color:var(--mint)}
 #status #sound{border-radius:30px;font-size:13px}
 #sound[aria-pressed=false] .waves,#sound[aria-pressed=true] .slash{display:none}
-#world-intro{width:min(460px,90vw);align-self:center;justify-self:center;text-align:center;padding:82px 0 max(54px,env(safe-area-inset-bottom));text-shadow:0 2px 8px black}
-#brand img{width:clamp(156px,25vh,234px);height:auto;display:block;margin:auto;mix-blend-mode:screen}
+#world-intro{width:min(460px,90vw);align-self:center;justify-self:center;text-align:center;padding:68px 0 max(24px,env(safe-area-inset-bottom));text-shadow:0 2px 8px black}
+#brand img{width:clamp(110px,20vh,195px);height:auto;display:block;margin:auto;mix-blend-mode:screen}
 #brand h1{font-size:clamp(27px,4vh,38px);letter-spacing:-.04em;margin:-.54em 0 .9em;line-height:1.15;font-weight:650}
 #load{width:85%;margin:auto}
 #load div,#scores{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -30,40 +29,22 @@ body{margin:0;background:#000;color:#fff;overflow:hidden;touch-action:none}
 #status #enter,#status #intro-ack,#status #intro-retry{color:#00160d;background:var(--mint);font-weight:700;min-width:180px;margin-top:12px;text-shadow:none}
 #intro-messages,#status-notice{overflow-wrap:anywhere;background:#02110f;padding:12px;margin-top:10px}
 #intro-messages p{margin:0}
-#arcade{margin-top:clamp(24px,5vh,50px)}
-#arcade h2{display:flex;gap:14px;align-items:center;justify-content:center;margin:0 0 15px}
-#arcade h2:before,#arcade h2:after{content:"";background:#73938b66;height:1px;flex:1}
-#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#choices button{display:grid;justify-items:center;align-content:center;gap:8px;padding:12px 1px;font-weight:550;font-size:clamp(12px,3.2vw,14px);box-shadow:0 6px 18px #0004}
-#choices svg{width:30px;height:30px;color:var(--mint);filter:drop-shadow(0 0 6px #1bfd9c44)}
-#game{display:block;width:100%;height:auto;aspect-ratio:2/1;border:1px solid #1bfd9c77;border-radius:12px;background:#010706;touch-action:none;outline-offset:2px}
+#game{display:block;width:100%;height:auto;aspect-ratio:2/1;border:1px solid #1bfd9c77;border-radius:12px;background:#000;touch-action:none;outline-offset:2px}
 #scores{margin:0 0 6px}
-#scores #close{padding:0;width:46px;font-size:22px}
 #hint{font-size:13px;margin:8px 0 16px;color:#ddf4eb}
-.playing #world-intro{width:min(560px,92vw)}
-.playing #brand{display:flex;align-items:center;justify-content:center;margin-bottom:6px}
-.playing #brand img{width:62px;margin:0}
-.playing #brand h1{font-size:21px;margin:0}
-.playing #arcade{margin-top:16px}
-.playing #choices button{min-height:46px;padding:6px}
-.playing #choices svg,.playing #arcade h2{display:none}
 #status.ready #load{display:none}
-@media(max-width:620px){#status:before{background:radial-gradient(ellipse 63% 48% at 50% 47%,#000e,#0008 68%,transparent)}}
 @media(max-height:540px) and (orientation:landscape){
  #world-intro{width:90vw;max-width:880px;display:grid;grid-template-columns:1.25fr 1fr;gap:8px 28px;align-items:center;padding:62px 0 10px}
  #status header{top:6px}
- #brand,#session{grid-row:1/7;grid-column:1}
- .playing #brand{display:none}
- #world-intro>:not(#brand,#session){grid-column:2}
- #arcade{margin-top:0}
+ #session{grid-column:1;grid-row:1/8}
+ #brand img{width:26vh}
+ #brand h1{font-size:20px;margin-bottom:0}
  #hint{margin:4px 0}
  #game{max-height:52vh}
- #choices button{font-size:12px}
  #scores{margin:0}
  #status #enter{margin:0}
 }
 @media(prefers-reduced-motion:reduce){#status{transition:none}}
-#status:not(.playing) #choices button:first-child{border-color:#1bfd9cb0;background:linear-gradient(145deg,#0b3227,#03130e)}
 /* The engine can reposition its surface while starting. Keep it out of
    painting and hit testing until the visitor actually enters. */
 #canvas[inert]{visibility:hidden!important;pointer-events:none!important}
