@@ -9,7 +9,7 @@
         <link id="-gd-engine-icon" rel="icon" type="image/svg+xml" sizes="any" href="/assets/1agethe3rd-favicon.svg?v=20261124" />
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-1.png"/>
 
-	<meta name="1age-build" content="dcb6bec365aca98b">
+	<meta name="1age-build" content="93fcd06ccf6e4844">
 </head>
 	<body>
 		<canvas id="canvas" inert>
@@ -22,12 +22,6 @@
 
 		<div id="status">
             <canvas class="weather" id="rain" aria-hidden="true"></canvas>
-            <header>
-                <button type="button" id="sound" hidden aria-pressed="false">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="slash" d="M16 10l5 5m0-5-5 5"/></svg>
-                    <span>Sound off</span>
-                </button>
-            </header>
             <main id="world-intro">
                 <div id="brand">
                     <img src="/assets/1agethe3rd-logo.png" alt="" width="1334" height="1179">
@@ -43,7 +37,7 @@
                 <button id="intro-retry" hidden>Try again</button>
             </main>
         </div>
-        <script type="module" async src="/rain/lobby.js?v=rain2"></script>
+        <script type="module" async src="/rain/lobby.js?v=ready1"></script>
 
         <!-- Site-owned announcements. Add text only; never request credentials here.
              A notice with "acknowledge": true must be acknowledged before engine launch. -->
@@ -91,7 +85,7 @@
         </script>
         <script src="https://1age.world/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754,"index-dcb6bec365aca98b.pck":13640420},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-dcb6bec365aca98b.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754,"index-93fcd06ccf6e4844.pck":13640756},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-93fcd06ccf6e4844.pck"};
 const GODOT_THREADS_ENABLED = false;
 if (typeof Engine !== 'function') {
     document.getElementById('intro-phase').textContent = 'Studio could not load.';
@@ -158,7 +152,7 @@ function startStudio(options) {
         phase.textContent = total > 0 && current >= total ? 'Starting studio…' : 'Loading studio…';
         if (total > 0) {
             progress.max = total;
-            progress.value = Math.min(current, total);
+            progress.value = Math.min(current, total * 0.99);
             percent.textContent = Math.floor(progress.position * 100) + '%';
         } else {
             progress.removeAttribute('value');
@@ -171,12 +165,17 @@ function startStudio(options) {
         await window.oneageIntroReady();
         watch();
         phase.textContent = 'Loading studio…';
+        const rendered = new Promise(resolve =>
+            window.addEventListener('oneage-player-rendered', resolve, {once:true}));
         await startStudio({onProgress});
+        await rendered;
         done = true;
         clearTimeout(timer);
         retry.hidden = true;
-        // Cover the engine splash through the first scene paint.
-        for (let frame=0; frame<3; frame++) await new Promise(requestAnimationFrame);
+        progress.max = 100;
+        progress.value = 100;
+        percent.textContent = '100%';
+        phase.textContent = 'Studio ready';
         performance.mark('studio-ready');
         overlay.classList.add('ready');
         leave();
