@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>World</title>
+		<title>1AGE I I I</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -97,8 +97,7 @@ body {
   overflow-y: auto; touch-action: pan-y; font-family: system-ui, sans-serif;
 }
 #world-intro { text-align: center; max-width: 36rem; width: 100%; }
-#world-intro img { display: block; margin: 0 auto; width: min(30vw, 132px); height: auto; }
-#world-intro h1 { font-size: clamp(22px, 5vw, 36px); letter-spacing: .12em; font-weight: 600; line-height: 1.1; padding-left: .12em; margin: -0.45em 0 0; }
+#world-intro img { display: block; margin: 0 auto; width: min(46vw, 202px); height: auto; }
 #oneage-earth-canvas { display: block; width: min(36vw, 144px, 23vh); height: auto; margin: min(2.5vh, 18px) auto 0; }
 #intro-retry { font: inherit; border: 0; border-radius: 5px; background: #1bfd9c; padding: 12px 22px; color: black; cursor: pointer; }
 #intro-phase { color: #b9b9b9; margin: 12px 0; }
@@ -106,8 +105,7 @@ body {
 #intro-messages p { margin: 8px 0; }
 #intro-ack { background: #1bfd9c; color: #03110a; font: 600 15px system-ui; border: 0; border-radius: 5px; padding: 12px 22px; cursor: pointer; }
 @media (max-height: 480px) {
-  #world-intro img { display: block; margin: 0 auto; width: 68px; }
-  #world-intro h1 { margin-top: -5px; font-size: 20px; }
+  #world-intro img { display: block; margin: 0 auto; width: min(110px, 30vh); }
   #intro-phase { margin: 5px 0; }
 }
 #status:has(#intro-messages:not([hidden])) { justify-content: safe center; }
@@ -116,8 +114,8 @@ body {
 #status-notice { margin: 12px 0; max-width: 36rem; overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
 		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="https://1age.world/index.icon.png" />
-<link rel="apple-touch-icon" href="https://1age.world/index.apple-touch-icon.png"/>
+		<link id="-gd-engine-icon" rel="icon" type="image/svg+xml" sizes="any" href="/assets/1agethe3rd-favicon.svg?v=20261124" />
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-1.png"/>
 
 	<meta name="1age-build" content="c65ad1b74b165b73">
 </head>
@@ -132,14 +130,13 @@ body {
 
 		<div id="status">
 			<div id="world-intro">
-                <img src="https://1age.world/favicon-brand.svg" alt="" width="132" height="132">
-                <h1>WORLD</h1>
+                <img src="/assets/1agethe3rd-logo.png" alt="1AGE I I I" width="1334" height="1179">
                 <canvas id="oneage-earth-canvas" width="336" height="336" aria-hidden="true"></canvas>
-                <p id="intro-phase" role="status">Preparing World…</p>
+                <p id="intro-phase" role="status">Preparing…</p>
                 <div id="intro-messages" hidden></div>
                 <button id="intro-ack" type="button" hidden>Continue</button>
             </div>
-            <progress id="status-progress" aria-label="World download progress"></progress>
+            <progress id="status-progress" aria-label="Studio download progress"></progress>
             <div id="status-notice" role="alert"></div>
             <button id="intro-retry" type="button" hidden>Try again</button>
 		</div>
@@ -177,8 +174,14 @@ body {
         <script>
         // Godot writes the project name to the tab during startup.
         new MutationObserver(() => {
-            if (document.title !== 'World') document.title = 'World';
+            if (document.title !== '1AGE I I I') document.title = '1AGE I I I';
         }).observe(document.querySelector('title'), {childList: true, subtree: true, characterData: true});
+        // The shared engine can assign its own icon when the game starts.
+        const studioIcon = document.getElementById('-gd-engine-icon');
+        const studioHref = studioIcon.href;
+        new MutationObserver(() => {
+            if (studioIcon.href !== studioHref) studioIcon.href = studioHref;
+        }).observe(studioIcon, {attributes: true, attributeFilter: ['href']});
         const retry = document.getElementById('intro-retry');
         retry.onclick = () => location.reload();
         (function () {
@@ -301,7 +304,7 @@ body {
 const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754,"index-c65ad1b74b165b73.pck":13418256},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-c65ad1b74b165b73.pck"};
 const GODOT_THREADS_ENABLED = false;
 if (typeof Engine !== 'function') {
-    document.getElementById('intro-phase').textContent = 'World could not load.';
+    document.getElementById('intro-phase').textContent = 'Studio could not load.';
     const notice = document.getElementById('status-notice');
     notice.textContent = 'The engine download failed. Check your connection and reload this page.';
     notice.style.display = 'block';
@@ -346,7 +349,7 @@ function startStudio(options) {
 			return;
 		}
 		statusOverlay.style.visibility = 'visible';
-        document.getElementById('intro-phase').textContent = mode === 'notice' ? 'World could not load.' : 'Loading World…';
+        document.getElementById('intro-phase').textContent = mode === 'notice' ? 'Studio could not load.' : 'Loading…';
 		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
 		statusMode = mode;
@@ -401,7 +404,7 @@ function startStudio(options) {
 					statusProgress.value = current;
 					const percent = Math.min(100, Math.floor(100 * current / total));
 					document.getElementById('intro-phase').textContent = percent === 100
-						? 'Starting World…' : 'Loading World… ' + percent + '%';
+						? 'Starting…' : 'Loading… ' + percent + '%';
 				} else {
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');
