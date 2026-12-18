@@ -20,7 +20,13 @@ export function ambience(signal,lightning){
      gain.gain.value=volume;src.connect(filter).connect(gain).connect(out);src.start();
      return gain;
     }
-    noise(1650,.23,3.7);noise(5800,.046,2.3);rumble=noise(105,0,4.9);
+    noise(2100,.30,3.7);noise(5800,.075,2.3);rumble=noise(105,0,4.9);
+    // Quiet harmonic bed beneath the rain; no external audio assets.
+    for(const frequency of [55,82.5,110]){
+     const tone=ctx.createOscillator(),level=ctx.createGain();
+     tone.type='sine';tone.frequency.value=frequency;level.gain.value=.012;
+     tone.connect(level).connect(out);tone.start();
+    }
    }
    if(ctx.state!=='running')ctx.resume().catch(()=>{});
    fade(out,.55,.32);
@@ -41,6 +47,7 @@ export function ambience(signal,lightning){
  }
  function unlock(){if(ctx?.state!=='running')start()}
  window.addEventListener('touchend',unlock,{signal});
+ window.addEventListener('click',unlock,{signal});
  window.addEventListener('pointerdown',unlock,{signal});
  window.addEventListener('keydown',unlock,{signal});
  document.addEventListener('visibilitychange',()=>{
@@ -48,7 +55,7 @@ export function ambience(signal,lightning){
  },{signal});
  signal.addEventListener('abort',()=>{
   clearTimeout(storm);clearTimeout(delay);
-  if(ctx&&out){fade(out,0,.07);setTimeout(()=>ctx.close().catch(()=>{}),390)}
+  if(ctx&&out){const closing=ctx;fade(out,0,.07);setTimeout(()=>closing.close().catch(()=>{}),390)}
  });
  start();stormCycle();
 }
