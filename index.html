@@ -28,8 +28,8 @@
                     <h1>1AGEthe3rd</h1>
                 </div>
                 <div id="load">
-                    <div><span id="intro-phase" role="status">Preparing studio…</span><span id="percent"></span></div>
-                    <progress id="status-progress" aria-label="Studio download progress"></progress>
+                    <div><span id="intro-phase" role="status">Loading…</span><span id="percent">0%</span></div>
+                    <progress id="status-progress" aria-label="Loading progress" max="100" value="0"></progress>
                 </div>
                 <div id="intro-messages" hidden></div>
                 <button id="intro-ack" hidden>Continue</button>
@@ -111,7 +111,7 @@ function startStudio(options) {
     const $ = id => document.getElementById(id);
     const overlay = $('status'), phase = $('intro-phase'), progress = $('status-progress');
     const percent = $('percent');
-    let timer, received = -1, done = false, leaving = false;
+    let timer, received = -1, done = false, leaving = false, displayed = 0;
     function watch() {
         clearTimeout(timer);
         timer = setTimeout(() => {
@@ -149,14 +149,16 @@ function startStudio(options) {
             retry.hidden = true;
             watch();
         }
-        phase.textContent = total > 0 && current >= total ? 'Starting studio…' : 'Loading studio…';
+        phase.textContent = 'Loading…';
         if (total > 0) {
-            progress.max = total;
-            progress.value = Math.min(current, total * 0.99);
-            percent.textContent = Math.floor(progress.position * 100) + '%';
+            displayed = Math.max(displayed, Math.min(99, Math.floor(current / total * 100)));
+            progress.max = 100;
+            progress.value = displayed;
+            percent.textContent = displayed + '%';
         } else {
-            progress.removeAttribute('value');
-            percent.textContent = '';
+            progress.max = 100;
+            progress.value = displayed;
+            percent.textContent = displayed + '%';
         }
     }
     async function launch() {
@@ -164,7 +166,7 @@ function startStudio(options) {
         if (missing.length) throw new Error(missing.join(', '));
         await window.oneageIntroReady();
         watch();
-        phase.textContent = 'Loading studio…';
+        phase.textContent = 'Loading…';
         const rendered = new Promise(resolve =>
             window.addEventListener('oneage-player-rendered', resolve, {once:true}));
         await startStudio({onProgress});
@@ -175,7 +177,7 @@ function startStudio(options) {
         progress.max = 100;
         progress.value = 100;
         percent.textContent = '100%';
-        phase.textContent = 'Studio ready';
+        phase.textContent = 'Loading…';
         performance.mark('studio-ready');
         overlay.classList.add('ready');
         leave();
