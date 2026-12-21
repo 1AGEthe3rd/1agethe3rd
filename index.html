@@ -9,7 +9,7 @@
         <link id="-gd-engine-icon" rel="icon" type="image/svg+xml" sizes="any" href="/assets/1agethe3rd-favicon.svg?v=20261124" />
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon-1.png"/>
 
-	<meta name="1age-build" content="44718904c4e5e0ee">
+	<meta name="1age-build" content="9cb23038033ef2e2">
 <meta name="description" content="1AGETHE3RD Virtual Studio is the blockchain studio behind 1AGE. Blockchain is our industry. Solana is our foundation. 3D is our medium. 1AGETHE3RD is our studio.">
 <meta property="og:description" content="1AGETHE3RD Virtual Studio is the blockchain studio behind 1AGE. Blockchain is our industry. Solana is our foundation. 3D is our medium. 1AGETHE3RD is our studio.">
 <meta property="og:title" content="1AGETHE3RD Virtual Studio">
@@ -99,7 +99,7 @@
         </script>
         <script src="https://1age.world/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754,"index-44718904c4e5e0ee.pck":34175952},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-44718904c4e5e0ee.pck"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.wasm":39514754,"index-9cb23038033ef2e2.pck":34207404},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"mainPack":"index-9cb23038033ef2e2.pck"};
 const GODOT_THREADS_ENABLED = false;
 if (typeof Engine !== 'function') {
     document.getElementById('intro-phase').textContent = 'Studio could not load.';
@@ -110,12 +110,30 @@ if (typeof Engine !== 'function') {
     retry.hidden = false;
 } else {
 const assets = 'https://1age.world/';
-const pack = GODOT_CONFIG.mainPack;
 const exe = assets + GODOT_CONFIG.executable;
-for (const [name, bytes] of Object.entries(GODOT_CONFIG.fileSizes)) {
-    GODOT_CONFIG.fileSizes[assets + name] = bytes;
-}
-function startStudio(options) {
+async function startStudio(options) {
+    // Follow the same immutable release as World. Keep this release as an offline manifest fallback.
+    let pack = GODOT_CONFIG.mainPack;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4500);
+    try {
+        const response = await fetch(assets + 'build.json', {cache:'no-cache', signal:controller.signal});
+        if (!response.ok) throw new Error('World manifest unavailable');
+        const {build_id, assets: files} = await response.json();
+        const bytes = files['index.pck'].bytes;
+        if (/^[0-9a-f]{16}$/.test(build_id) && Number.isSafeInteger(bytes) && bytes > 0) {
+            pack = 'index-' + build_id + '.pck';
+            GODOT_CONFIG.mainPack = pack;
+            GODOT_CONFIG.fileSizes = {'index.wasm':files['index.wasm'].bytes, [pack]:bytes};
+        }
+    } catch {
+        console.warn('Using bundled World release information');
+    } finally {
+        clearTimeout(timeout);
+    }
+    for (const [name, bytes] of Object.entries(GODOT_CONFIG.fileSizes)) {
+        GODOT_CONFIG.fileSizes[assets + name] = bytes;
+    }
     const engine = new Engine({...GODOT_CONFIG, ...options, focusCanvas:false});
     return Promise.all([engine.init(exe), engine.preloadFile(assets + pack, pack)])
         .then(() => engine.start({args: ['--main-pack', pack, ...GODOT_CONFIG.args]}));
